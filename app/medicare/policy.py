@@ -34,11 +34,11 @@ def _is_attending(user: User, patient: Patient) -> bool:
 
 def _clinical_scope(user: User, patient: Patient) -> bool:
     """Who may see clinical content: R-01, R-02, R-03, R-12."""
-    if user.role == Role.DOCTOR:
+    if user.role == Role.DOCTOR: # Nếu mà là Bác sĩ kiểm tra có cùng khoa với bệnh nhân và có phụ trách bệnh nhận đó không
         return _same_department(user, patient) or _is_attending(user, patient)
-    if user.role == Role.NURSE:
+    if user.role == Role.NURSE: # Y tá thì kiểm tra cùng khoa với bệnh nhân không?
         return _same_department(user, patient)
-    return _is_own(user, patient)
+    return _is_own(user, patient) # Còn lại: Bệnh nhân, Lễ tân, Admin chính họ được xem thôi
 
 
 def can_view_patient(user: User, patient: Patient) -> bool:
