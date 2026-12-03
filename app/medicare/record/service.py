@@ -23,13 +23,13 @@ def _load(db: Session, record_id: int) -> tuple[MedicalRecord, Patient] | None:
 
 def get_record_for(db: Session, user: User, record_id: int, ip: str | None) -> MedicalRecord:
     """Load a record the user may read and audit the access (R-02, R-05, R-12, R-15)."""
-    loaded = _load(db, record_id)
+    loaded = _load(db, record_id) # 1. Lấy bệnh án và bệnh nhân từ DB
     if loaded is None:
         raise NotFound
-    if not policy.can_view_record(user, loaded[1]):
+    if not policy.can_view_record(user, loaded[1]): #2. Hỏi policy.py xem user có quyền được xem không!
         metrics.authz_denied("record")
-        raise NotFound
-    audit.log_access(db, user, audit.VIEW_RECORD, ENTITY, record_id, ip)
+        raise NotFound # 3. Nếu mà False -> Chặn trả về lỗi 404 not found
+    audit.log_access(db, user, audit.VIEW_RECORD, ENTITY, record_id, ip) #4. Nếu mà True -> Ghi log và trả về bệnh án cho xem
     return loaded[0]
 
 
